@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión Ética Docente - Panamá</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .emoji {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        .progress-bar {
+            background: white;
+            border-radius: 50px;
+            height: 30px;
+            margin: 30px auto;
+            max-width: 600px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .missions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .mission-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mission-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .mission-card.completed {
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+        }
+
+        .mission-number {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .mission-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .mission-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .mission-norm {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .mission-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .mission-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 800px;
+            position: relative;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { 
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to { 
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 2em;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .modal-header {
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .modal-section {
+            margin: 25px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .modal-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .modal-section p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .answer-box {
+            background: #E8F5E9;
+            border-left: 5px solid #4CAF50;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .answer-box.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .reveal-button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .reveal-button:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        .complete-button {
+            background: #FFC107;
+            color: #333;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-top: 25px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .complete-button:hover {
+            background: #FFD54F;
+            transform: scale(1.05);
+        }
+
+        .reflection-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+        }
+
+        .reflection-section.show {
+            display: block;
+            animation: slideDown 0.5s ease;
+        }
+
+        .reflection-section h2 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .reflection-section p {
+            color: #333;
+            line-height: 1.8;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .certificate {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #333;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+
+        .certificate h3 {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin: 5px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .missions-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                margin: 20px;
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="emoji">🎓</div>
+            <h1>MISIÓN ÉTICA DOCENTE</h1>
+            <p>Descubre las 10 normas fundamentales que guían el ejercicio docente en Panamá</p>
+            <p style="font-size: 1em; margin-top: 10px;">✨ Haz clic en cada misión para explorar casos prácticos ✨</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar">0/10 Misiones</div>
+        </div>
+
+        <div class="missions-grid" id="missionsGrid">
+            <!-- Las misiones se generarán con JavaScript -->
+        </div>
+
+        <div class="reflection-section" id="reflectionSection">
+            <h2>🎓 ¡Felicitaciones! Misión Completada</h2>
+            
+            <div class="certificate">
+                <h3>🏆 Certificado de Docente Ético</h3>
+                <p style="color: #333;">Has demostrado dominio del marco normativo que regula la profesión docente en Panamá</p>
+                <div style="margin-top: 20px;">
+                    <span class="badge">✅ 10 Normas Dominadas</span>
+                    <span class="badge">🎯 Casos Prácticos Resueltos</span>
+                    <span class="badge">💡 Comprometido con la Ética</span>
+                </div>
+            </div>
+
+            <h2 style="margin-top: 40px; font-size: 2em;">📝 Reflexión Final</h2>
+            <h3 style="color: #667eea; margin-bottom: 20px; text-align: center;">Normas que Transforman: Más Allá de la Obligación Legal</h3>
+            
+            <p>Las normas que regulan el ejercicio docente en Panamá no son meras formalidades burocráticas, sino herramientas que fortalecen nuestra identidad profesional y compromiso social. Desde la Constitución hasta los decretos específicos, cada normativa protege tanto nuestros derechos como los de nuestros estudiantes, estableciendo un marco ético que dignifica la profesión docente.</p>
+            
+            <p>Comprender estas normas nos permite actuar con seguridad ante dilemas éticos, defender nuestros derechos laborales responsablemente y contribuir a una educación de calidad. El Código de Ética nos recuerda que somos modelos a seguir; las leyes disciplinarias garantizan justicia; y las orientaciones pedagógicas nos mantienen actualizados.</p>
+            
+            <p>Como docentes panameños, estas normas nos empoderan para ser agentes de cambio que transforman vidas desde la integridad, el respeto y el profesionalismo. Conocerlas no es opcional: es nuestro deber ético y nuestra fortaleza profesional en la noble tarea de educar a las futuras generaciones del país.</p>
+        </div>
+    </div>
+
+    <!-- Modal para mostrar detalles de cada misión -->
+    <div id="missionModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="modal-header">
+                <h2 id="modalTitle"></h2>
+                <p id="modalNorm" style="color: #666; font-style: italic;"></p>
+            </div>
+            
+            <div class="modal-section">
+                <h3>📋 ¿Qué establece esta norma?</h3>
+                <p id="modalDescription"></p>
+            </div>
+
+            <div class="modal-section">
+                <h3>💼 Situación Práctica</h3>
+                <p id="modalSituation"></p>
+            </div>
+
+            <button class="reveal-button" onclick="revealAnswer()">💡 Ver la Solución</button>
+
+            <div class="answer-box" id="answerBox">
+                <h3 style="color: #4CAF50; margin-bottom: 15px;">✅ Solución Correcta</h3>
+                <p id="modalAnswer"></p>
+            </div>
+
+            <button class="complete-button" onclick="completeMission()">✨ Marcar como Completada</button>
+        </div>
+    </div>
+
+    <script>
+        const missions = [
+            {
+                id: 1,
+                icon: "🏛️",
+                title: "El Fundamento Constitucional",
+                norm: "Constitución Política de Panamá (Artículos 91-108)",
+                description: "La Constitución Política establece que la educación es un derecho fundamental de toda persona y un deber del Estado. Garantiza la gratuidad de la educación oficial en todos los niveles pre-universitarios y establece que la educación es obligatoria hasta el nivel que determine la ley (actualmente hasta premedia). Además, consagra la libertad de enseñanza y la autonomía universitaria.",
+                situation: "Un padre de familia te pregunta por qué la educación es obligatoria hasta cierto nivel y si puede decidir no enviar a su hijo al colegio para educarlo en casa.",
+                answer: "Debes explicarle que la Constitución Política de Panamá establece que la educación es un derecho fundamental y que el Estado tiene la obligación de garantizarla gratuitamente. La obligatoriedad hasta el nivel de premedia está consagrada constitucionalmente para asegurar que todos los ciudadanos tengan una formación básica que les permita ejercer plenamente sus derechos y deberes. Como docente, tu rol es defender este principio constitucional y orientar al padre sobre la importancia de la educación formal para el desarrollo integral de su hijo."
+            },
+            {
+                id: 2,
+                icon: "📚",
+                title: "La Carta Magna Educativa",
+                norm: "Ley Orgánica de Educación (Ley 47 de 1946, Decreto 305 de 2004)",
+                description: "La Ley Orgánica de Educación es el marco legal que regula todo el sistema educativo panameño. Establece los fines y principios de la educación, la estructura organizativa del MEDUCA, los niveles educativos, las responsabilidades de los diferentes actores del sistema y los órganos de participación como los Consejos de Profesores.",
+                situation: "Tu director te solicita participar en el Consejo de Profesores de tu institución. Te preguntas cuál es tu responsabilidad institucional según la ley y si tu participación es opcional o obligatoria.",
+                answer: "Según la Ley Orgánica de Educación, tu participación en el Consejo de Profesores no es opcional, sino un deber profesional. Este órgano colegiado es fundamental para la toma de decisiones institucionales relacionadas con el proceso educativo. Como docente, tienes la responsabilidad de aportar ideas, colaborar en la planificación curricular, contribuir a la solución de problemas institucionales y participar activamente en las decisiones que afectan la calidad educativa. Tu voz y experiencia pedagógica son esenciales para el funcionamiento democrático del centro escolar."
+            },
+            {
+                id: 3,
+                icon: "⚖️",
+                title: "El Código de Honor",
+                norm: "Código de Ética Profesional (Decreto Ejecutivo No. 121 de 2012)",
+                description: "El Código de Ética del Educador Panameño establece los principios éticos, cívicos y morales que deben guiar la conducta profesional del docente. Prohíbe la aceptación de gratificaciones, comisiones o regalos que puedan comprometer la imparcialidad del educador. Promueve valores como la responsabilidad, la transparencia, la confidencialidad, la justicia y el trato igualitario.",
+                situation: "Al finalizar el año escolar, un padre de familia muy agradecido te ofrece un regalo costoso (una tableta electrónica) como muestra de gratitud por el excelente trabajo que has hecho con su hijo. ¿Qué debes hacer?",
+                answer: "Debes rechazar cortésmente el regalo. El Código de Ética es claro al prohibir que los docentes acepten gratificaciones, comisiones o regalos costosos que puedan comprometer su imparcialidad y transparencia profesional. Tu labor educativa es una vocación de servicio, no un favor que se retribuye con obsequios. Puedes agradecer el gesto, pero explicar que como profesional de la educación, tu integridad requiere que no aceptes regalos de valor. La satisfacción de haber contribuido al desarrollo del estudiante es la verdadera recompensa de tu trabajo."
+            },
+            {
+                id: 4,
+                icon: "🤝",
+                title: "El Trabajo en Equipo",
+                norm: "Decreto Ejecutivo No. 69 de 1971 (Profesor Coordinador de Asignaturas)",
+                description: "Este decreto establece la figura del Profesor Coordinador de Asignaturas en la educación media. Sus funciones incluyen coordinar la planificación curricular de su área, promover metodologías innovadoras, evaluar el trabajo docente de su especialidad, servir de enlace con la dirección y organizar actividades interdisciplinarias que fortalezcan el aprendizaje.",
+                situation: "Has sido designado como coordinador del área de Ciencias en tu colegio. Debes organizar una 'Feria de Ciencias Integradas' que vincule Química, Biología y Física. ¿Cuáles son tus funciones específicas según este decreto?",
+                answer: "Como coordinador de asignaturas, tus funciones incluyen: (1) Coordinar con los docentes de Química, Biología y Física la planificación conjunta de la feria; (2) Promover metodologías innovadoras que integren las tres disciplinas; (3) Organizar reuniones de trabajo colaborativo entre los profesores del área; (4) Servir de enlace con la dirección para obtener recursos y apoyo logístico; (5) Evaluar formativamente el proceso de trabajo docente; (6) Supervisar que las actividades cumplan con los objetivos curriculares. Tu liderazgo pedagógico es clave para impulsar la innovación y el trabajo en equipo entre docentes."
+            },
+            {
+                id: 5,
+                icon: "⚖️",
+                title: "La Justicia Disciplinaria",
+                norm: "Decreto Número 539 de 1951 (Régimen Disciplinario)",
+                description: "Este decreto reglamenta el régimen disciplinario de los educadores, estableciendo las faltas, las sanciones correspondientes y, lo más importante, las garantías del debido proceso. Asegura que ningún docente puede ser sancionado sin antes haber sido escuchado, sin conocer los cargos en su contra y sin tener la oportunidad de presentar su defensa y aportar pruebas.",
+                situation: "Un colega es acusado de manera injusta de discriminación hacia un estudiante por parte de un padre molesto. El director quiere tomar medidas inmediatas. ¿Qué garantías procesales protegen a tu colega?",
+                answer: "El Decreto 539 establece garantías fundamentales del debido proceso que protegen a tu colega: (1) Tiene derecho a conocer formalmente los cargos específicos en su contra; (2) Debe ser escuchado antes de que se tome cualquier decisión; (3) Tiene derecho a presentar su versión de los hechos y su defensa; (4) Puede aportar pruebas y testigos que lo favorezcan; (5) Tiene derecho a apelar cualquier sanción que considere injusta. Como docente, no puede ser sancionado de manera arbitraria o sin seguir el procedimiento establecido. Aplicar correctamente este régimen fortalece la justicia institucional y protege tanto a docentes como a estudiantes."
+            },
+            {
+                id: 6,
+                icon: "📋",
+                title: "Derechos y Deberes",
+                norm: "Decreto Número 100 de 1957 (Deberes y Derechos del Docente)",
+                description: "Este decreto establece tanto los derechos laborales como los deberes profesionales del docente. Entre los derechos se incluyen: recibir remuneración justa, solicitar permisos justificados, participar en actividades de formación continua y gozar de estabilidad laboral. Entre los deberes: cumplir la jornada laboral, preparar clases, evaluar con justicia y mantener actualización profesional.",
+                situation: "Necesitas solicitar un permiso por un asunto familiar urgente (enfermedad de un familiar directo). ¿Cuáles son tus derechos y cómo garantizas la continuidad del aprendizaje de tus estudiantes?",
+                answer: "Según el Decreto 100, tienes el derecho a solicitar permiso justificado por asuntos familiares urgentes, especialmente por enfermedad de familiares directos. Sin embargo, debes equilibrar este derecho con tu deber profesional de garantizar la continuidad educativa. Acciones responsables: (1) Presentar la solicitud de permiso formalmente con la documentación de respaldo; (2) Preparar un plan de trabajo o guías de aprendizaje para que los estudiantes continúen su proceso educativo; (3) Coordinar con un colega de confianza para que supervise las actividades en tu ausencia; (4) Al regresar, recuperar el tiempo perdido ofreciendo tutorías o clases de refuerzo si es necesario. Este equilibrio entre derechos y deberes refleja tu profesionalismo y compromiso ético."
+            },
+            {
+                id: 7,
+                icon: "⏰",
+                title: "El Compromiso Temporal",
+                norm: "Decreto No. 570 de 1973 (Horario que deben cumplir los profesores regulares)",
+                description: "Este decreto establece que los profesores regulares de enseñanza media deben permanecer en el plantel educativo durante toda su jornada laboral establecida, aunque hayan terminado sus clases programadas. Este tiempo debe dedicarse a actividades institucionales: planificación, atención a estudiantes, reuniones de área, preparación de materiales, evaluación o cualquier otra función pedagógica.",
+                situation: "Has terminado tus clases a las 2:00 PM, pero tu jornada laboral finaliza a las 4:00 PM. Un amigo te invita a almorzar fuera del colegio. ¿Puedes retirarte del plantel?",
+                answer: "No puedes retirarte. El Decreto 570 es claro: debes permanecer en el plantel educativo durante toda tu jornada laboral, independientemente de si tienes o no clases programadas. Las dos horas restantes deben dedicarse a actividades profesionales: preparar materiales didácticos, corregir evaluaciones, planificar clases, atender consultas de estudiantes, participar en reuniones de área o colaborar con actividades extracurriculares que el centro organice. Respetar esta norma no solo es una obligación legal, sino un compromiso ético que demuestra tu disponibilidad para apoyar integralmente el proceso educativo y contribuir al buen funcionamiento institucional."
+            },
+            {
+                id: 8,
+                icon: "🏫",
+                title: "Cuidando los Espacios",
+                norm: "Resuelto No. 118 de 1985 (Uso Adecuado de las Aulas)",
+                description: "Este resuelto establece normas para la conservación y uso adecuado de la infraestructura escolar, específicamente las aulas. Prohíbe pintar, rayar o pegar elementos que deterioren las paredes y el mobiliario. Promueve el respeto por los espacios educativos como responsabilidad compartida entre docentes, estudiantes y comunidad educativa.",
+                situation: "Se acercan las Fiestas Patrias y tus estudiantes quieren decorar el aula pintando murales en las paredes para celebrar los símbolos nacionales. Están muy entusiasmados. ¿Cómo puedes canalizar su creatividad sin dañar la infraestructura?",
+                answer: "Puedes transformar esta norma en una oportunidad pedagógica y creativa: (1) Propón a los estudiantes crear murales móviles usando cartón, cartulina o papel kraft que puedan pegarse temporalmente con cinta removible; (2) Organicen un concurso de pancartas o banners decorativos que se cuelguen con ganchos sin dañar las paredes; (3) Usen recursos tecnológicos como proyecciones digitales de diseños patrióticos; (4) Creen una exposición temporal en pasillos con soportes móviles. De esta manera, respetas la normativa de conservación de infraestructura, educas a los estudiantes sobre el cuidado de los espacios comunes y, al mismo tiempo, canalizas su creatividad y entusiasmo patriótico de forma innovadora y responsable."
+            },
+            {
+                id: 9,
+                icon: "🤗",
+                title: "Educación para Todos",
+                norm: "Ley 289 de 2022 (Convivencia Escolar sin Violencia)",
+                description: "Esta ley promueve la convivencia escolar sin violencia, estableciendo protocolos para prevenir, detectar y atender situaciones de acoso escolar (bullying), ciberacoso y cualquier forma de violencia en los centros educativos. Protege especialmente a estudiantes en situación de vulnerabilidad y establece responsabilidades claras para docentes, directivos y toda la comunidad educativa.",
+                situation: "Detectas que un estudiante de tu clase está siendo víctima de bullying constante por parte de un grupo de compañeros. El estudiante te lo confía en privado, pero te pide que no digas nada porque tiene miedo de represalias. ¿Qué protocolo debes seguir según esta ley?",
+                answer: "Aunque el estudiante te pida discreción, la Ley 289 te obliga a actuar de inmediato para protegerlo: (1) Documenta formalmente el caso con detalles específicos de lo reportado; (2) Informa a la dirección del centro activando el protocolo de convivencia escolar; (3) Protege la identidad de la víctima en la medida de lo posible, pero actúa para detener la violencia; (4) Trabaja en coordinación con el departamento de orientación para brindar apoyo psicológico al estudiante afectado; (5) Contacta a las familias de los involucrados para trabajar conjuntamente; (6) Implementa estrategias pedagógicas en el aula para promover el respeto, la empatía y la convivencia pacífica. Tu responsabilidad ética y legal es garantizar un ambiente seguro, aunque eso implique tomar decisiones difíciles."
+            },
+            {
+                id: 10,
+                icon: "🧭",
+                title: "El Liderazgo Pedagógico",
+                norm: "Orientaciones Pedagógicas MEDUCA 2022 (Post-COVID)",
+                description: "Estas orientaciones pedagógicas fueron diseñadas para apoyar a docentes, supervisores y directivos en el contexto post-pandemia. Incluyen estrategias para: evaluación diagnóstica del aprendizaje, recuperación de contenidos prioritarios, apoyo socioemocional a estudiantes, flexibilización curricular, uso de metodologías activas y trabajo colaborativo entre docentes.",
+                situation: "En tu aula de décimo grado, después de la pandemia, notas que tus estudiantes presentan un desfase académico significativo en competencias básicas de tu asignatura y, además, muestran ansiedad y desmotivación. ¿Qué estrategias propone el MEDUCA para enfrentar esta situación?",
+                answer: "Las Orientaciones Pedagógicas del MEDUCA 2022 te sugieren un enfoque integral: (1) Realizar una evaluación diagnóstica para identificar las brechas específicas de aprendizaje de cada estudiante; (2) Priorizar los contenidos esenciales del currículo, adaptando la planificación a las necesidades reales; (3) Implementar estrategias de recuperación de aprendizajes mediante tutorías, trabajo en pequeños grupos y refuerzo diferenciado; (4) Brindar apoyo socioemocional: crear ambientes seguros, trabajar la autoestima, practicar técnicas de manejo de ansiedad; (5) Usar metodologías activas y participativas que motiven a los estudiantes; (6) Trabajar colaborativamente con otros docentes en microcentros para compartir estrategias exitosas. Este enfoque reconoce que los estudiantes necesitan tanto apoyo académico como emocional para reconstruir su trayectoria educativa."
+            }
+        ];
+
+        let completedMissions = 0;
+        let currentMission = null;
+
+        // Generar tarjetas de misiones
+        function generateMissionCards() {
+            const grid = document.getElementById('missionsGrid');
+            missions.forEach(mission => {
+                const card = document.createElement('div');
+                card.className = 'mission-card';
+                card.id = `mission-${mission.id}`;
+                card.innerHTML = `
+                    <div class="mission-number">${mission.id}</div>
+                    <div class="mission-icon">${mission.icon}</div>
+                    <div class="mission-title">${mission.title}</div>
+                    <div class="mission-norm">${mission.norm}</div>
+                    <button class="mission-button" onclick="openMission(${mission.id})">
+                        🎯 Explorar Misión
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Abrir modal de misión
+        function openMission(id) {
+            currentMission = missions.find(m => m.id === id);
+            document.getElementById('modalTitle').textContent = currentMission.icon + ' ' + currentMission.title;
+            document.getElementById('modalNorm').textContent = currentMission.norm;
+            document.getElementById('modalDescription').textContent = currentMission.description;
+            document.getElementById('modalSituation').textContent = currentMission.situation;
+            document.getElementById('modalAnswer').textContent = currentMission.answer;
+            
+            // Resetear la respuesta
+            document.getElementById('answerBox').classList.remove('show');
+            
+            document.getElementById('missionModal').style.display = 'block';
+        }
+
+        // Revelar respuesta
+        function revealAnswer() {
+            document.getElementById('answerBox').classList.add('show');
+        }
+
+        // Completar misión
+        function completeMission() {
+            if (currentMission) {
+                const card = document.getElementById(`mission-${currentMission.id}`);
+                if (!card.classList.contains('completed')) {
+                    card.classList.add('completed');
+                    completedMissions++;
+                    updateProgress();
+                    
+                    if (completedMissions === 10) {
+                        setTimeout(() => {
+                            document.getElementById('reflectionSection').classList.add('show');
+                            document.getElementById('reflectionSection').scrollIntoView({ behavior: 'smooth' });
+                        }, 500);
+                    }
+                }
+            }
+            closeModal();
+        }
+
+        // Actualizar barra de progreso
+        function updateProgress() {
+            const progressBar = document.getElementById('progressBar');
+            const percentage = (completedMissions / 10) * 100;
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = `${completedMissions}/10 Misiones`;
+        }
+
+        // Cerrar modal
+        function closeModal() {
+            document.getElementById('missionModal').style.display = 'none';
+        }
+
+        // Event listeners
+        document.querySelector('.close').onclick = closeModal;
+        
+        window.onclick = function(event) {
+            const modal = document.getElementById('missionModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Inicializar
+        generateMissionCards();
+    </script>
+</body>
+</html>
